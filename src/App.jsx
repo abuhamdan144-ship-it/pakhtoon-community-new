@@ -36,14 +36,14 @@ function NativeFeatureTabs() {
     { to: '/', label: 'Home', key: 'home', Icon: Home },
     { to: '/membership?tab=dashboard', label: 'Card', key: 'card', Icon: CreditCard },
     { to: '/membership?tab=vote', label: 'Vote', key: 'vote', Icon: Vote },
-    { to: '/#news', label: 'Events', key: 'events', Icon: CalendarDays },
+    { to: '/news', label: 'Events', key: 'events', Icon: CalendarDays },
     { to: '/emergency', label: 'Emergency', key: 'emergency', Icon: PhoneCall },
     { to: '/membership?tab=report', label: 'Report', key: 'report', Icon: ClipboardList },
   ];
 
   const isActive = (key) => {
     if (key === 'home') return pathname === '/' && !hash;
-    if (key === 'events') return pathname === '/' && hash === '#news';
+    if (key === 'events') return pathname === '/news';
     if (key === 'card') return pathname === '/membership' && (!portalTab || portalTab === 'dashboard');
     if (key === 'emergency') return pathname === '/emergency';
     if (key === 'vote' || key === 'report') return pathname === '/membership' && portalTab === key;
@@ -109,6 +109,13 @@ function App() {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<HTMLDesignPreview />} />
+              <Route path="/about" element={<HTMLDesignPreview />} />
+              <Route path="/join" element={<HTMLDesignPreview />} />
+              <Route path="/leadership" element={<HTMLDesignPreview />} />
+              <Route path="/elections" element={<HTMLDesignPreview />} />
+              <Route path="/services" element={<HTMLDesignPreview />} />
+              <Route path="/news" element={<HTMLDesignPreview />} />
+              <Route path="/contact" element={<HTMLDesignPreview />} />
               <Route path="/portal" element={<Navigate to="/" replace />} />
               <Route path="/membership" element={<MemberPortal />} />
               <Route path="/card" element={<MemberCard />} />

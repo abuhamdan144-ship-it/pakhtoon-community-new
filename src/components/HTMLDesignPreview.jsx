@@ -1,10 +1,33 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import AnimatedCounter from './AnimatedCounter';
 import opcLogo from '../assets/images/pukhtoon_community_logo_1785867933974.jpg';
 import HeroLegendsCoverflow from './HeroLegendsCoverflow';
 import { defaultHeroLegends } from '../data/heroLegends';
 import { collections } from '../firebase/collections';
 import { onSnapshot, query, where } from 'firebase/firestore';
+import {
+  CalendarDays,
+  Camera,
+  CheckCircle2,
+  CreditCard,
+  Facebook,
+  GraduationCap,
+  HeartHandshake,
+  Instagram,
+  Landmark,
+  Menu,
+  MessageCircle,
+  Plane,
+  Scale,
+  ShieldCheck,
+  Siren,
+  Smartphone,
+  Sprout,
+  Users,
+  Vote,
+  X,
+} from 'lucide-react';
 
 const cabinetPositionRank = (position = '') => {
   const value = String(position).toLowerCase();
@@ -23,8 +46,26 @@ const cabinetPositionRank = (position = '') => {
   return ranks.find(([label]) => value.includes(label))?.[1] ?? 25;
 };
 
+const OPC_PAGES = {
+  '/': 'home', '/about': 'about', '/join': 'join', '/leadership': 'leadership',
+  '/elections': 'elections', '/services': 'services', '/news': 'news', '/contact': 'contact',
+};
+const OPC_PAGE_META = {
+  about: ['About OPC', 'Built to serve, built to last.', 'Who we are and what we stand for.'],
+  join: ['Membership', 'Your OPC Card — your identity.', 'Free registration for Pakhtoons residing in Oman.'],
+  leadership: ['Leadership', 'Your elected cabinet.', 'Verified OPC leadership profiles.'],
+  elections: ['Elections', 'Your vote shapes our leadership.', 'Community elections through this portal.'],
+  services: ['Member Services', "We're here when it matters most.", 'Embassy help, welfare, incident and legal support.'],
+  news: ['News & Events', 'Latest from OPC.', 'Community events and announcements.'],
+  contact: ['Contact', 'Become part of OPC.', 'Reach the OPC team on WhatsApp or email.'],
+};
+
 export default function HTMLDesignPreview() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const hashPage = { '#about':'about', '#cabinet':'leadership', '#news':'news', '#elections':'elections', '#welfare':'services', '#contact':'contact', '#join':'join' }[location.hash];
+  const page = (location.pathname === '/' && hashPage) || OPC_PAGES[location.pathname] || 'home';
+  const show = (...pages) => page === 'home' || pages.includes(page);
   const [scrolled, setScrolled] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -49,15 +90,22 @@ export default function HTMLDesignPreview() {
   }, []);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (location.hash) {
-        document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else if (location.pathname === '/') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }, 100);
-    return () => window.clearTimeout(timer);
-  }, [location.pathname, location.hash]);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    setMobileNavOpen(false);
+  }, [location.pathname]);
+
+  // Scroll-reveal animations (respect reduced motion via CSS)
+  useEffect(() => {
+    const els = document.querySelectorAll('.opc-section-head, .opc-pillar-card, .opc-service-card, .opc-news-featured, .opc-news-item, .opc-election-card, .opc-card-layout, .opc-cabinet-president, .opc-stat-item');
+    if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('opc-revealed')); return undefined; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add('opc-revealed'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach((el, i) => { el.classList.add('opc-reveal'); el.style.transitionDelay = `${Math.min(i % 6, 5) * 70}ms`; io.observe(el); });
+    return () => io.disconnect();
+  }, [page, cabinetMembers.length, publicEvents.length]);
 
   // Load only the public-safe cabinet profile fields. Phone numbers and email addresses are never rendered on this page.
   useEffect(() => {
@@ -151,14 +199,15 @@ export default function HTMLDesignPreview() {
     setCardTransform('rotate(-3deg)');
   };
 
-  // Scroll smoothly to section
+  // Multi-page navigation (legacy section ids map to real pages)
   const scrollTo = (id) => {
     setMobileNavOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    const routes = { home: '/', about: '/about', cabinet: '/leadership', news: '/news', elections: '/elections', welfare: '/services', contact: '/contact', join: '/join', register: '/join', donate: '/contact' };
+    navigate(routes[id] || '/');
   };
+  const navLink = (to, label, key) => (
+    <li key={key}><Link to={to} className={page === key ? 'opc-nav-active' : ''} aria-current={page === key ? 'page' : undefined}>{label}</Link></li>
+  );
 
   return (
     <div className="opc-design-root">
@@ -1671,6 +1720,260 @@ export default function HTMLDesignPreview() {
           .opc-cabinet-slider-button { width: 36px; height: 36px; font-size: 23px; }
           .opc-card-item { transform: rotate(-2deg); }
         }
+
+        /* ════════════════════════════════════════════════════════
+           PROFESSIONAL REFINEMENT — design system pass (2026)
+           Deep green + gold identity, Inter / Playfair typography,
+           alternating light sections, calmer shadows and spacing.
+           Presentation only; no content or behaviour changes.
+           ════════════════════════════════════════════════════════ */
+        .opc-design-root {
+          --ink: #1d2a24;
+          --ink-soft: #4b5a52;
+          --paper: #faf6ed;
+          --paper-card: #ffffff;
+          --line-light: #e7dfc9;
+          --shadow-card: 0 1px 2px rgba(10,42,31,.05), 0 10px 30px rgba(10,42,31,.07);
+          --shadow-card-hover: 0 2px 4px rgba(10,42,31,.06), 0 18px 42px rgba(10,42,31,.12);
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+          letter-spacing: -.01em;
+        }
+        .opc-design-root ::selection { background: rgba(212,175,55,.35); }
+        .opc-design-root a:focus-visible,
+        .opc-design-root button:focus-visible {
+          outline: 2px solid var(--gold);
+          outline-offset: 3px;
+          border-radius: 6px;
+        }
+        .opc-design-root h1,
+        .opc-design-root h2,
+        .opc-legends-coverflow-caption h2 {
+          font-family: 'Playfair Display', Georgia, serif;
+          font-weight: 700;
+          letter-spacing: -.015em;
+        }
+
+        /* Header — quieter, always legible */
+        .opc-header {
+          background: linear-gradient(180deg, rgba(8,34,25,.92), rgba(8,34,25,.78));
+          backdrop-filter: blur(14px) saturate(150%);
+          border-bottom: 1px solid rgba(212,175,55,.18);
+        }
+        .opc-header.scrolled { background: rgba(8,34,25,.96); }
+        .opc-nav { height: 72px; }
+        .opc-emblem { box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+        .opc-brand-text .name { font-family: 'Playfair Display', Georgia, serif; font-size: 17px; font-weight: 700; }
+        .opc-nav-links a { position: relative; padding: 6px 0; transition: color .2s; }
+        .opc-nav-links a::after {
+          content: ""; position: absolute; left: 0; right: 100%; bottom: 0;
+          height: 2px; background: var(--gold); transition: right .25s ease;
+        }
+        .opc-nav-links a:hover::after { right: 0; }
+        .opc-mobile-menu-btn { display: none; align-items: center; justify-content: center; width: 42px; height: 42px; }
+
+        /* Buttons — consistent, restrained */
+        .opc-btn {
+          border-radius: 10px;
+          padding: 11px 22px;
+          font-weight: 600;
+          letter-spacing: 0;
+          box-shadow: none;
+          transition: background .2s, color .2s, border-color .2s, transform .2s, box-shadow .2s;
+        }
+        .opc-btn:hover { transform: translateY(-1px); }
+        .opc-btn:active { transform: translateY(0); }
+        .opc-btn-gold { box-shadow: 0 6px 18px rgba(212,175,55,.28); }
+        .opc-btn-gold:hover { box-shadow: 0 10px 24px rgba(212,175,55,.34); }
+        .opc-btn-ghost:hover { box-shadow: none; }
+        .opc-btn-green:hover { box-shadow: 0 10px 24px rgba(27,77,62,.35); }
+
+        /* Hero — calmer, editorial */
+        .opc-hero { min-height: auto; padding: 148px 0 104px; }
+        .opc-hero-stars { opacity: .35; }
+        .opc-mountain-svg { opacity: .1; }
+        .opc-hero-eyebrow { letter-spacing: 1.6px; font-size: 11px; padding: 7px 16px; margin-bottom: 24px; }
+        .opc-hero h1 { font-size: clamp(40px, 5.6vw, 68px); line-height: 1.08; margin-bottom: 6px; }
+        .opc-hero h1 em { font-style: italic; font-weight: 600; }
+        .opc-hero-sub { color: rgba(255,255,255,.72); line-height: 1.75; }
+        .opc-hero-ctas { margin-bottom: 0; }
+        .opc-legends-coverflow, .opc-honourees {
+          border-radius: 18px;
+          background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(5,31,22,.42));
+          box-shadow: 0 24px 60px rgba(0,0,0,.32);
+        }
+        .opc-scroll-indicator { display: none; }
+
+        /* Section rhythm */
+        .opc-card-section, .opc-pillars-section, .opc-cabinet-section,
+        .opc-news-section, .opc-elections-section, .opc-services-section {
+          padding: 92px 0;
+        }
+        .opc-section-label { font-weight: 700; letter-spacing: 2.4px; }
+        .opc-section-head h2, .opc-card-copy h2 {
+          font-size: clamp(30px, 3.8vw, 44px);
+          line-height: 1.15;
+        }
+        .opc-section-head p, .opc-card-copy p { font-size: 15.5px; line-height: 1.75; }
+
+        /* Light sections — pillars, news, services */
+        .opc-pillars-section, .opc-news-section, .opc-services-section {
+          background: var(--paper);
+          color: var(--ink);
+        }
+        .opc-pillars-section .opc-section-head h2,
+        .opc-news-section .opc-section-head h2,
+        .opc-services-section .opc-section-head h2 { color: var(--g-900); }
+        .opc-pillars-section .opc-section-head p,
+        .opc-news-section .opc-section-head p,
+        .opc-services-section .opc-section-head p { color: var(--ink-soft); }
+        .opc-pillars-section .opc-section-label,
+        .opc-news-section .opc-section-label,
+        .opc-services-section .opc-section-label { color: var(--gold-d); }
+        .opc-pillars-section .opc-section-label::before,
+        .opc-news-section .opc-section-label::before,
+        .opc-services-section .opc-section-label::before { background: var(--gold-d); }
+
+        .opc-pillar-card, .opc-service-card {
+          background: var(--paper-card);
+          border: 1px solid var(--line-light);
+          border-radius: 16px;
+          box-shadow: var(--shadow-card);
+        }
+        .opc-pillar-card:hover, .opc-service-card:hover {
+          background: var(--paper-card);
+          border-color: rgba(212,175,55,.65);
+          box-shadow: var(--shadow-card-hover);
+          transform: translateY(-3px);
+        }
+        .opc-pillar-card h3, .opc-service-card h4 { color: var(--g-900); font-weight: 700; }
+        .opc-pillar-card p, .opc-service-card p { color: var(--ink-soft); font-size: 13.5px; line-height: 1.75; }
+        .opc-pillar-icon, .opc-service-icon {
+          display: flex; align-items: center; justify-content: center;
+          width: 48px; height: 48px; border-radius: 12px;
+          background: rgba(27,77,62,.07);
+          border: 1px solid rgba(27,77,62,.1);
+          color: var(--g-700);
+          font-size: 0;
+        }
+        .opc-pillar-icon { margin-bottom: 18px; }
+        .opc-service-card a { color: var(--g-700); display: inline-flex; align-items: center; gap: 6px; }
+        .opc-service-card a:hover { color: var(--gold-d); }
+        .opc-services-section .opc-btn-ghost { border-color: rgba(27,77,62,.35); color: var(--g-700); }
+
+        /* News on paper */
+        .opc-news-section .opc-btn-ghost { border-color: rgba(27,77,62,.35); color: var(--g-700); }
+        .opc-news-section .opc-btn-ghost:hover { background: rgba(27,77,62,.06); }
+        .opc-news-featured, .opc-news-item, .opc-successful-event, .opc-event-comment-card {
+          background: var(--paper-card);
+          border: 1px solid var(--line-light);
+          box-shadow: var(--shadow-card);
+        }
+        .opc-news-featured:hover, .opc-news-item:hover { border-color: rgba(212,175,55,.65); box-shadow: var(--shadow-card-hover); }
+        .opc-news-img { color: var(--gold); }
+        .opc-news-body h3, .opc-news-item h4,
+        .opc-successful-event h3, .opc-event-comment-heading h3 { color: var(--g-900); }
+        .opc-news-body p, .opc-successful-event p { color: var(--ink-soft); }
+        .opc-news-meta, .opc-news-item p { color: #8a948d; }
+        .opc-news-tag { color: var(--gold-d); font-weight: 700; }
+        .opc-news-item-img { color: var(--gold); overflow: hidden; }
+        .opc-news-item-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .opc-successful-event-image { color: var(--g-700); background: rgba(27,77,62,.06); }
+
+        /* Membership card section */
+        .opc-card-feature { align-items: center; color: rgba(255,255,255,.85); }
+        .opc-card-feature .icon {
+          width: 36px; height: 36px; border-radius: 10px;
+          background: rgba(212,175,55,.12);
+          border: 1px solid rgba(212,175,55,.25);
+          color: var(--gold);
+        }
+        .opc-card-item { border-radius: 18px; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+
+        /* Cabinet + elections on dark */
+        .opc-cabinet-president, .opc-cabinet-card, .opc-election-card {
+          border-radius: 18px;
+          box-shadow: 0 18px 44px rgba(0,0,0,.22);
+        }
+        .opc-pres-stat .num { font-family: 'Playfair Display', Georgia, serif; }
+        .opc-countdown-num { font-family: 'Playfair Display', Georgia, serif; }
+        .opc-candidate-chip { border-radius: 999px; }
+
+        /* CTA + footer */
+        .opc-cta-section { padding: 104px 0; }
+        .opc-cta-section h2 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.12; }
+        .opc-cta-section h2 span { font-style: italic; }
+        .opc-footer { padding: 72px 0 30px; border-top: 1px solid rgba(212,175,55,.16); }
+        .opc-footer-brand p { color: rgba(255,255,255,.55); }
+        .opc-footer-col ul li a { color: rgba(255,255,255,.58); }
+        .opc-footer-col ul li a:hover { color: var(--gold); }
+        .opc-social-row a { color: rgba(255,255,255,.75); }
+        .opc-social-row a:hover { color: var(--gold); }
+        .opc-toast { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; }
+        .opc-toast .opc-toast-icon { color: var(--gold); flex-shrink: 0; margin-top: 1px; }
+
+        /* Mobile nav */
+        .opc-mobile-nav a { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; }
+        .opc-close-btn { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; }
+
+        @media (max-width: 1000px) {
+          .opc-hero { padding: 124px 0 84px; }
+          .opc-hero-copy { text-align: left; }
+          .opc-hero-copy .opc-hero-sub { margin-left: 0; }
+          .opc-hero-copy .opc-hero-ctas { justify-content: flex-start; }
+        }
+        @media (max-width: 768px) {
+          .opc-mobile-menu-btn { display: flex; }
+          .opc-wrap, .opc-nav { padding: 0 20px; }
+          .opc-hero-content { padding: 8px 20px; }
+          .opc-card-section, .opc-pillars-section, .opc-cabinet-section,
+          .opc-news-section, .opc-elections-section, .opc-services-section { padding: 64px 0; }
+          .opc-cta-section { padding: 76px 0; }
+          .opc-pillars-grid, .opc-services-grid { gap: 14px; margin-top: 36px; }
+          .opc-pillar-card, .opc-service-card { padding: 24px 22px; }
+          .opc-election-card, .opc-cabinet-president { padding: 28px 24px; }
+          .opc-news-body { padding: 22px; }
+          .opc-toast { left: 20px; right: 20px; max-width: none; }
+          .opc-brand-text .name { font-size: 15px; }
+          .opc-brand-text .sub { letter-spacing: 1.4px; }
+        }
+        @media (max-width: 480px) {
+          .opc-hero h1 { font-size: 38px; }
+          .opc-hero-ctas .opc-btn, .opc-cta-section .btns .opc-btn { width: 100%; text-align: center; }
+          .opc-card-item { padding: 20px; }
+          .opc-footer-bottom { flex-direction: column; align-items: flex-start; }
+        }
+
+        /* ── Multi-page + animation layer ── */
+        .opc-nav-links a.opc-nav-active { color: var(--gold); }
+        .opc-nav-links a.opc-nav-active::after { right: 0; }
+        .opc-page-enter { animation: opcPageIn .55s cubic-bezier(.22,.8,.32,1) both; }
+        @keyframes opcPageIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+        .opc-reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.22,.8,.32,1); will-change: opacity, transform; }
+        .opc-reveal.opc-revealed { opacity: 1; transform: none; }
+        .opc-pillar-card, .opc-service-card, .opc-news-item, .opc-news-featured { transition: transform .35s ease, box-shadow .35s ease, opacity .7s ease; }
+        .opc-pillar-card:hover, .opc-service-card:hover, .opc-news-item:hover { transform: translateY(-6px); }
+        .opc-hero-copy { animation: opcHeroIn .9s cubic-bezier(.22,.8,.32,1) both .1s; }
+        @keyframes opcHeroIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+        .opc-hero-glow { animation: opcGlow 7s ease-in-out infinite alternate; }
+        @keyframes opcGlow { from { opacity: .55; transform: scale(1); } to { opacity: .95; transform: scale(1.12); } }
+        .opc-stats-strip { background: var(--g-800); border-top: 1px solid rgba(212,175,55,.35); border-bottom: 1px solid rgba(212,175,55,.35); padding: 34px 0; }
+        .opc-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center; }
+        .opc-stat-item .num { font-family: 'Playfair Display', Georgia, serif; font-size: 38px; font-weight: 800; color: var(--gold); line-height: 1; }
+        .opc-stat-item .lbl { margin-top: 8px; font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(255,255,255,.72); }
+        .opc-page-hero { position: relative; padding: 168px 0 84px; text-align: center; background: radial-gradient(900px 420px at 50% -10%, rgba(212,175,55,.22), transparent 60%), linear-gradient(180deg, var(--g-900), var(--g-800)); overflow: hidden; }
+        .opc-page-hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(36px, 6vw, 58px); line-height: 1.08; color: var(--white); margin: 14px auto 12px; max-width: 820px; }
+        .opc-page-hero p { color: rgba(255,255,255,.78); max-width: 620px; margin: 0 auto; font-size: 16px; }
+        .opc-breadcrumb { font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,.6); }
+        .opc-breadcrumb a { color: var(--gold); text-decoration: none; }
+        .opc-breadcrumb a:hover { text-decoration: underline; }
+        @media (max-width: 760px) { .opc-stats-grid { grid-template-columns: repeat(2, 1fr); } .opc-page-hero { padding: 132px 0 64px; } }
+        @media (prefers-reduced-motion: reduce) {
+          .opc-page-enter, .opc-hero-copy, .opc-hero-glow { animation: none; }
+          .opc-reveal { opacity: 1; transform: none; transition: none; }
+          .opc-honourees-track { animation: none; }
+          .opc-scroll-indicator { animation: none; }
+          .opc-design-root * { transition-duration: .01ms !important; }
+        }
       `}</style>
 
 
@@ -1687,19 +1990,21 @@ export default function HTMLDesignPreview() {
             </div>
           </div>
           <ul className="opc-nav-links">
-            <li><a href="#about" onClick={(e) => { e.preventDefault(); scrollTo('about'); }}>About</a></li>
-            <li><a href="#cabinet" onClick={(e) => { e.preventDefault(); scrollTo('cabinet'); }}>Cabinet</a></li>
-            <li><a href="#news" onClick={(e) => { e.preventDefault(); scrollTo('news'); }}>News</a></li>
-            <li><a href="#elections" onClick={(e) => { e.preventDefault(); scrollTo('elections'); }}>Elections</a></li>
-            <li><a href="#welfare" onClick={(e) => { e.preventDefault(); scrollTo('welfare'); }}>Welfare</a></li>
-            <li><a href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('contact'); }}>Contact</a></li>
+            {navLink('/', 'Home', 'home')}
+            {navLink('/about', 'About', 'about')}
+            {navLink('/join', 'Membership', 'join')}
+            {navLink('/leadership', 'Leadership', 'leadership')}
+            {navLink('/elections', 'Elections', 'elections')}
+            {navLink('/services', 'Services', 'services')}
+            {navLink('/news', 'News', 'news')}
+            {navLink('/contact', 'Contact', 'contact')}
           </ul>
           <div className="opc-nav-actions">
             <Link to="/card" className="opc-btn opc-btn-ghost">Member Card</Link>
             <Link to="/admin" className="opc-btn opc-btn-ghost">Admin</Link>
             <Link to="/membership" className="opc-btn opc-btn-gold">Join OPC</Link>
           </div>
-          <button className="opc-mobile-menu-btn" onClick={() => setMobileNavOpen(true)}>☰</button>
+          <button className="opc-mobile-menu-btn" onClick={() => setMobileNavOpen(true)} aria-label="Open menu"><Menu size={24} /></button>
         </nav>
       </header>
 
@@ -1707,13 +2012,16 @@ export default function HTMLDesignPreview() {
       <div className={`opc-mobile-nav ${mobileNavOpen ? 'open' : ''}`}>
         <div className="opc-mobile-nav-head">
           <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--gold)' }}>OPC</div>
-          <button className="opc-close-btn" onClick={() => setMobileNavOpen(false)}>✕</button>
+          <button className="opc-close-btn" onClick={() => setMobileNavOpen(false)} aria-label="Close menu"><X size={24} /></button>
         </div>
-        <a href="#about" onClick={(e) => { e.preventDefault(); scrollTo('about'); }}>About</a>
-        <a href="#cabinet" onClick={(e) => { e.preventDefault(); scrollTo('cabinet'); }}>Cabinet</a>
-        <a href="#news" onClick={(e) => { e.preventDefault(); scrollTo('news'); }}>News</a>
-        <a href="#elections" onClick={(e) => { e.preventDefault(); scrollTo('elections'); }}>Elections</a>
-        <a href="#welfare" onClick={(e) => { e.preventDefault(); scrollTo('welfare'); }}>Welfare</a>
+        <Link to="/" onClick={() => setMobileNavOpen(false)}>Home</Link>
+        <Link to="/about" onClick={() => setMobileNavOpen(false)}>About</Link>
+        <Link to="/join" onClick={() => setMobileNavOpen(false)}>Membership</Link>
+        <Link to="/leadership" onClick={() => setMobileNavOpen(false)}>Leadership</Link>
+        <Link to="/elections" onClick={() => setMobileNavOpen(false)}>Elections</Link>
+        <Link to="/services" onClick={() => setMobileNavOpen(false)}>Services</Link>
+        <Link to="/news" onClick={() => setMobileNavOpen(false)}>News & Events</Link>
+        <Link to="/contact" onClick={() => setMobileNavOpen(false)}>Contact</Link>
         <div style={{ marginTop: '32px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <Link to="/card" className="opc-btn opc-btn-ghost" style={{ textAlign: 'center' }}>Member Card</Link>
           <Link to="/admin" className="opc-btn opc-btn-ghost" style={{ textAlign: 'center' }}>Admin</Link>
@@ -1721,7 +2029,20 @@ export default function HTMLDesignPreview() {
         </div>
       </div>
 
+      <main key={page} className="opc-page-enter">
+      {page !== 'home' && OPC_PAGE_META[page] && (
+        <section className="opc-page-hero">
+          <div className="opc-wrap">
+            <div className="opc-breadcrumb"><Link to="/">Home</Link> &nbsp;/&nbsp; {OPC_PAGE_META[page][0]}</div>
+            <div className="opc-section-label" style={{ justifyContent: 'center', marginTop: '18px' }}>{OPC_PAGE_META[page][0]}</div>
+            <h1>{OPC_PAGE_META[page][1]}</h1>
+            <p>{OPC_PAGE_META[page][2]}</p>
+          </div>
+        </section>
+      )}
+
       {/* ═══ HERO ═══ */}
+      {page === 'home' && (<>
       <section className="opc-hero" id="home">
         <div className="opc-hero-bg">
           <div className="opc-hero-stars"></div>
@@ -1749,6 +2070,18 @@ export default function HTMLDesignPreview() {
         </div>
       </section>
 
+      {/* ═══ STATS ═══ */}
+      <section className="opc-stats-strip" aria-label="OPC at a glance">
+        <div className="opc-wrap opc-stats-grid">
+          <div className="opc-stat-item"><div className="num"><AnimatedCounter value={1000} suffix="+" /></div><div className="lbl">Registered Members</div></div>
+          <div className="opc-stat-item"><div className="num"><AnimatedCounter value={2018} /></div><div className="lbl">Established in Muscat</div></div>
+          <div className="opc-stat-item"><div className="num"><AnimatedCounter value={6} /></div><div className="lbl">Community Pillars</div></div>
+          <div className="opc-stat-item"><div className="num"><AnimatedCounter value={4} /></div><div className="lbl">Member Services</div></div>
+        </div>
+      </section>
+      </>)}
+
+      {show('join') && (<>
       {/* ═══ MEMBERSHIP CARD ═══ */}
       <section className="opc-card-section" id="join">
         <div className="opc-wrap">
@@ -1758,10 +2091,10 @@ export default function HTMLDesignPreview() {
               <h2>Your <span>OPC Card</span><br/>— your identity.</h2>
               <p>Every registered member receives a unique digital membership card with a sequential OPC ID. Your card is your proof of community, your access to welfare support, and your vote in elections.</p>
               <div className="opc-card-features">
-                <div className="opc-card-feature"><div className="icon">🪪</div> Unique ID: OPC-OM-YYYY-XXXX</div>
-                <div className="opc-card-feature"><div className="icon">🗳️</div> Voting rights in all community elections</div>
-                <div className="opc-card-feature"><div className="icon">🛡️</div> Access to welfare & incident support</div>
-                <div className="opc-card-feature"><div className="icon">📱</div> Digital card, always in your pocket</div>
+                <div className="opc-card-feature"><div className="icon"><CreditCard size={18} /></div> Unique ID: OPC-OM-YYYY-XXXX</div>
+                <div className="opc-card-feature"><div className="icon"><Vote size={18} /></div> Voting rights in all community elections</div>
+                <div className="opc-card-feature"><div className="icon"><ShieldCheck size={18} /></div> Access to welfare & incident support</div>
+                <div className="opc-card-feature"><div className="icon"><Smartphone size={18} /></div> Digital card, always in your pocket</div>
               </div>
               <Link to="/membership" className="opc-btn opc-btn-gold" style={{ padding: '14px 30px' }}>Register Now — It's Free</Link>
             </div>
@@ -1796,7 +2129,9 @@ export default function HTMLDesignPreview() {
           </div>
         </div>
       </section>
+      </>)}
 
+      {show('about') && (<>
       {/* ═══ PILLARS ═══ */}
       <section className="opc-pillars-section" id="about">
         <div className="opc-wrap">
@@ -1807,32 +2142,32 @@ export default function HTMLDesignPreview() {
           </div>
           <div className="opc-pillars-grid">
             <div className="opc-pillar-card">
-              <div className="opc-pillar-icon">🤝</div>
+              <div className="opc-pillar-icon"><Users size={24} /></div>
               <h3>Brotherhood</h3>
               <p>Fostering genuine connections among Pakhtoons across all governorates of Oman — Muscat, Sohar, Salalah and beyond.</p>
             </div>
             <div className="opc-pillar-card">
-              <div className="opc-pillar-icon">⚖️</div>
+              <div className="opc-pillar-icon"><Scale size={24} /></div>
               <h3>Advocacy</h3>
               <p>Representing community concerns to embassies, Omani authorities, and employer organizations with one united voice.</p>
             </div>
             <div className="opc-pillar-card">
-              <div className="opc-pillar-icon">🛡️</div>
+              <div className="opc-pillar-icon"><HeartHandshake size={24} /></div>
               <h3>Welfare</h3>
               <p>Emergency support, repatriation assistance, legal guidance and welfare for members and their families in times of need.</p>
             </div>
             <div className="opc-pillar-card">
-              <div className="opc-pillar-icon">🗳️</div>
+              <div className="opc-pillar-icon"><Vote size={24} /></div>
               <h3>Democracy</h3>
               <p>A fully elected leadership — every cabinet member chosen by the community through transparent, fair elections.</p>
             </div>
             <div className="opc-pillar-card">
-              <div className="opc-pillar-icon">🎓</div>
+              <div className="opc-pillar-icon"><GraduationCap size={24} /></div>
               <h3>Education</h3>
               <p>Workshops, skill-sharing sessions and guidance on rights, visas, and professional growth for members in Oman.</p>
             </div>
             <div className="opc-pillar-card">
-              <div className="opc-pillar-icon">🌿</div>
+              <div className="opc-pillar-icon"><Sprout size={24} /></div>
               <h3>Culture</h3>
               <p>Celebrating Pakhtoon heritage — language, music, and traditions — keeping our roots alive while living abroad.</p>
             </div>
@@ -1840,6 +2175,8 @@ export default function HTMLDesignPreview() {
         </div>
       </section>
 
+      </>)}
+      {show('leadership') && (<>
       {/* ═══ CABINET ═══ */}
       <section className="opc-cabinet-section" id="cabinet">
         <div className="opc-wrap">
@@ -1897,6 +2234,8 @@ export default function HTMLDesignPreview() {
         </div>
       </section>
 
+      </>)}
+      {show('news') && (<>
       {/* ═══ NEWS ═══ */}
       <section className="opc-news-section" id="news">
         <div className="opc-wrap">
@@ -1911,48 +2250,50 @@ export default function HTMLDesignPreview() {
             <div className="opc-news-grid">
               <div className="opc-news-featured" style={{ cursor: 'default' }}>
                 <div className="opc-news-img">
-                  {publicEvents[0].image ? <img src={publicEvents[0].image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '📅'}
+                  {publicEvents[0].image ? <img src={publicEvents[0].image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <CalendarDays size={52} strokeWidth={1.4} />}
                 </div>
                 <div className="opc-news-body">
                   <div className="opc-news-tag">Community Event</div>
                   <h3>{publicEvents[0].title}</h3>
                   <p>{publicEvents[0].description || 'Event information will be shared by OPC.'}</p>
-                  <div className="opc-news-meta">📅 {publicEvents[0].date || 'Date to be announced'}{publicEvents[0].venue ? ` · ${publicEvents[0].venue}` : ''}</div>
+                  <div className="opc-news-meta">{publicEvents[0].date || 'Date to be announced'}{publicEvents[0].venue ? ` · ${publicEvents[0].venue}` : ''}</div>
                 </div>
               </div>
               <div className="opc-news-list">
                 {publicEvents.slice(1, 5).map((event) => (
                   <div className="opc-news-item" key={event.id} style={{ cursor: 'default' }}>
-                    <div className="opc-news-item-img">{event.image ? <img src={event.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '📅'}</div>
-                    <div><h4>{event.title}</h4><p>📅 {event.date || 'Date to be announced'}{event.venue ? ` · ${event.venue}` : ''}</p></div>
+                    <div className="opc-news-item-img">{event.image ? <img src={event.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <CalendarDays size={26} />}</div>
+                    <div><h4>{event.title}</h4><p>{event.date || 'Date to be announced'}{event.venue ? ` · ${event.venue}` : ''}</p></div>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
             <div className="opc-news-featured" style={{ cursor: 'default' }}>
-              <div className="opc-news-img">📅</div>
+              <div className="opc-news-img"><CalendarDays size={52} strokeWidth={1.4} /></div>
               <div className="opc-news-body"><div className="opc-news-tag">Community Events</div><h3>Upcoming OPC events</h3><p>Upcoming community events will appear here after they are published by the OPC administration team.</p></div>
             </div>
           )}
 
-          {publicEvents.some((event) => event.successful) && <div className="opc-successful-events"><div className="opc-section-label">Successful events</div><div className="opc-successful-events-grid">{publicEvents.filter((event) => event.successful).map((event) => <article key={`successful-${event.id}`} className="opc-successful-event"><div className="opc-successful-event-image">{event.image ? <img src={event.image} alt={event.title} /> : '📸'}</div><div><h3>{event.title}</h3><p>{event.summary || event.description || 'A successful OPC community event.'}</p></div></article>)}</div></div>}
+          {publicEvents.some((event) => event.successful) && <div className="opc-successful-events"><div className="opc-section-label">Successful events</div><div className="opc-successful-events-grid">{publicEvents.filter((event) => event.successful).map((event) => <article key={`successful-${event.id}`} className="opc-successful-event"><div className="opc-successful-event-image">{event.image ? <img src={event.image} alt={event.title} /> : <Camera size={30} />}</div><div><h3>{event.title}</h3><p>{event.summary || event.description || 'A successful OPC community event.'}</p></div></article>)}</div></div>}
 
         </div>
       </section>
 
+      </>)}
+      {show('elections') && (<>
       {/* ═══ ELECTIONS ═══ */}
       <section className="opc-elections-section" id="elections">
         <div className="opc-wrap opc-elections-inner">
           <div className="opc-section-head">
-            <div className="opc-section-label">Elections 2026</div>
+            <div className="opc-section-label">Elections</div>
             <h2>Your vote shapes<br/>our leadership.</h2>
           </div>
           <div style={{ marginTop: '40px' }}>
             <div className="opc-election-card">
               <div>
-                <h3>Presidential Election 2026</h3>
-                <p>Nominations are open. All OPC members with valid cards are eligible to vote. Elections will be held digitally through this portal on 15 September 2026.</p>
+                <h3>Presidential Election</h3>
+                <p>All OPC members with valid cards are eligible to vote. Elections are held digitally through this portal — the next election schedule and nomination dates will be announced by the OPC administration.</p>
                 <div className="opc-candidate-row">
                   <div className="opc-candidate-chip"><div className="dot"></div>Ikram Bacha (Incumbent)</div>
                   <div className="opc-candidate-chip"><div className="dot"></div>Nominations Open</div>
@@ -1964,11 +2305,11 @@ export default function HTMLDesignPreview() {
               </div>
               <div className="opc-election-countdown">
                 <div className="opc-countdown-box">
-                  <div className="opc-countdown-num" id="countdown">{daysRemaining}</div>
-                  <div className="opc-countdown-lbl">Days Remaining</div>
+                  <div className="opc-countdown-num" id="countdown">TBA</div>
+                  <div className="opc-countdown-lbl">Election Date</div>
                 </div>
                 <div style={{ fontSize: '11px', color: 'rgba(255,255,255,.4)', marginTop: '10px' }}>
-                  Voting opens<br/>15 Sep 2026
+                  Next schedule<br/>to be announced
                 </div>
               </div>
             </div>
@@ -1976,6 +2317,8 @@ export default function HTMLDesignPreview() {
         </div>
       </section>
 
+      </>)}
+      {show('services') && (<>
       {/* ═══ SERVICES / EMBASSY / WELFARE ═══ */}
       <section className="opc-services-section" id="welfare">
         <div className="opc-wrap">
@@ -1985,41 +2328,42 @@ export default function HTMLDesignPreview() {
           </div>
           <div className="opc-services-grid">
             <div className="opc-service-card">
-              <div className="opc-service-icon">🇵🇰</div>
+              <div className="opc-service-icon"><Landmark size={24} /></div>
               <div>
                 <h4>Embassy Assistance</h4>
                 <p>We coordinate with the Pakistani Embassy in Muscat on visa renewals, passport issues, NICOP, and official documentation. Contact us before your appointment.</p>
-                <a href="#contact" onClick={(e) => { e.preventDefault(); triggerToast('Opening Embassy Assistance Liaison Desk'); }}>Contact OPC for Embassy Help →</a>
+                <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Opening Embassy Assistance Liaison Desk'); }}>Contact OPC for Embassy Help →</a>
               </div>
             </div>
             <div className="opc-service-card">
-              <div className="opc-service-icon">🚨</div>
+              <div className="opc-service-icon"><Siren size={24} /></div>
               <div>
                 <h4>Incident Reporting</h4>
                 <p>Facing a workplace problem, legal issue, or emergency? Report to OPC and we will mobilize support, connect you with the right contacts, and advocate on your behalf.</p>
-                <a href="#contact" onClick={(e) => { e.preventDefault(); triggerToast('Incident reporting triage initialized'); }}>Submit a Report →</a>
+                <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Incident reporting triage initialized'); }}>Submit a Report →</a>
               </div>
             </div>
             <div className="opc-service-card">
-              <div className="opc-service-icon">✈️</div>
+              <div className="opc-service-icon"><Plane size={24} /></div>
               <div>
                 <h4>Repatriation Support</h4>
                 <p>For members or families who need emergency repatriation to Pakistan — OPC manages logistics and can provide partial financial assistance from the welfare fund.</p>
-                <a href="#contact" onClick={(e) => { e.preventDefault(); triggerToast('Repatriation emergency coordinator summoned'); }}>Request Support →</a>
+                <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Repatriation emergency coordinator summoned'); }}>Request Support →</a>
               </div>
             </div>
             <div className="opc-service-card">
-              <div className="opc-service-icon">⚖️</div>
+              <div className="opc-service-icon"><Scale size={24} /></div>
               <div>
                 <h4>Labour Rights & Legal Aid</h4>
                 <p>Know your rights under Oman's Labour Law. OPC connects members with trusted legal advisors for employment disputes, salary issues, and contract violations.</p>
-                <a href="#contact" onClick={(e) => { e.preventDefault(); triggerToast('Labour rights legal guide downloaded'); }}>Learn Your Rights →</a>
+                <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Labour rights legal guide downloaded'); }}>Learn Your Rights →</a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      </>)}
       {/* ═══ CTA ═══ */}
       <section className="opc-cta-section" id="register">
         <div className="opc-cta-glow"></div>
@@ -2044,6 +2388,8 @@ export default function HTMLDesignPreview() {
         </div>
       </section>
 
+      </main>
+
       {/* ═══ FOOTER ═══ */}
       <footer className="opc-footer" id="contact">
         <div className="opc-wrap">
@@ -2055,27 +2401,29 @@ export default function HTMLDesignPreview() {
               <p style={{ fontSize: '15px', fontWeight: 800, color: 'var(--white)', marginBottom: '8px' }}>Oman Pakhtoon Community</p>
               <p>Connecting Pakhtoons across Oman with pride, service, and brotherhood since 2018.</p>
               <div className="opc-social-row">
-                <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" title="Facebook">📘</a>
-                <a href="https://wa.me/96899111870" target="_blank" rel="noopener noreferrer" title="WhatsApp">💬</a>
-                <a href="#contact" title="Instagram">📷</a>
+                <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook"><Facebook size={17} /></a>
+                <a href="https://wa.me/96899111870" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp"><MessageCircle size={17} /></a>
+                <a href="#contact" title="Instagram" aria-label="Instagram"><Instagram size={17} /></a>
               </div>
             </div>
             <div className="opc-footer-col">
               <h5>Community</h5>
               <ul>
-                <li><a href="#about" onClick={(e) => { e.preventDefault(); scrollTo('about'); }}>About OPC</a></li>
-                <li><a href="#cabinet" onClick={(e) => { e.preventDefault(); scrollTo('cabinet'); }}>Cabinet</a></li>
-                <li><a href="#elections" onClick={(e) => { e.preventDefault(); scrollTo('elections'); }}>Elections</a></li>
-                <li><a href="#news" onClick={(e) => { e.preventDefault(); scrollTo('news'); }}>News & Events</a></li>
+                <li><Link to="/about">About OPC</Link></li>
+                <li><Link to="/join">Membership</Link></li>
+                <li><Link to="/leadership">Leadership</Link></li>
+                <li><Link to="/elections">Elections</Link></li>
+                <li><Link to="/news">News & Events</Link></li>
               </ul>
             </div>
             <div className="opc-footer-col">
               <h5>Member Services</h5>
               <ul>
                 <li><Link to="/membership">Register / Login</Link></li>
-                <li><a href="#welfare" onClick={(e) => { e.preventDefault(); scrollTo('welfare'); }}>Welfare Support</a></li>
-                <li><a href="#welfare" onClick={(e) => { e.preventDefault(); scrollTo('welfare'); }}>Embassy Help</a></li>
-                <li><a href="#welfare" onClick={(e) => { e.preventDefault(); scrollTo('welfare'); }}>Report Incident</a></li>
+                <li><Link to="/services">Welfare Support</Link></li>
+                <li><Link to="/services">Embassy Help</Link></li>
+                <li><Link to="/services">Report Incident</Link></li>
+                <li><Link to="/contact">Contact OPC</Link></li>
               </ul>
             </div>
             <div className="opc-footer-col">
@@ -2083,8 +2431,8 @@ export default function HTMLDesignPreview() {
               <ul>
                 <li><a href="mailto:opc.oman.official@gmail.com">Email OPC</a></li>
                 <li><a href="https://wa.me/96899111870" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
-                <li><a href="#donate" onClick={(e) => { e.preventDefault(); scrollTo('donate'); }}>Donate to Welfare</a></li>
-                <li><a href="#contact" onClick={(e) => { e.preventDefault(); triggerToast('Privacy Policy'); }}>Privacy Policy</a></li>
+                <li><Link to="/contact">Donate to Welfare</Link></li>
+                <li><a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Privacy Policy'); }}>Privacy Policy</a></li>
               </ul>
             </div>
           </div>
@@ -2097,8 +2445,8 @@ export default function HTMLDesignPreview() {
 
       {/* Toast Notification */}
       <div className={`opc-toast ${showToast ? 'show' : ''}`} id="toast">
-        <strong>✅ Action received!</strong><br/>
-        {toastMessage || 'Our team will reach out via WhatsApp shortly.'}
+        <CheckCircle2 size={19} className="opc-toast-icon" /><span><strong>Action received!</strong><br/>
+        {toastMessage || 'Our team will reach out via WhatsApp shortly.'}</span>
       </div>
     </div>
   );
