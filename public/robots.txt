@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /membership
+Disallow: /card
+
+Sitemap: https://pakhtoon-community-oman.vercel.app/sitemap.xml

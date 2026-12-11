@@ -18,7 +18,12 @@ export default function EmergencyContact() {
           <h1 className="mt-2 font-serif text-3xl font-black">Emergency Contacts</h1>
           <p className="mt-3 text-sm leading-6 text-[#faf6ed]/75">Tap a phone number to call. For immediate danger, contact the local emergency services first.</p>
 
-          <a href={`tel:${emergencyPhone}`} className="mt-7 flex items-center gap-4 rounded-2xl border border-red-300/40 bg-red-700 px-5 py-5 text-white shadow-lg">
+          <a href="tel:9999" className="mt-7 flex items-center gap-4 rounded-2xl border border-white/25 bg-white/10 px-5 py-5 text-white">
+            <PhoneCall size={25} />
+            <span><span className="block text-xs font-bold uppercase tracking-wider text-white/80">Oman Emergency (Police / Ambulance / Fire)</span><strong className="mt-1 block text-xl">9999</strong><span className="mt-1 block text-xs text-white/80">For immediate danger, call this first</span></span>
+          </a>
+
+          <a href={`tel:${emergencyPhone}`} className="mt-4 flex items-center gap-4 rounded-2xl border border-red-300/40 bg-red-700 px-5 py-5 text-white shadow-lg">
             <PhoneCall size={25} />
             <span><span className="block text-xs font-bold uppercase tracking-wider text-white/80">OPC Emergency Hotline</span><strong className="mt-1 block text-xl">+968 9985 9757</strong><span className="mt-1 block text-xs text-white/80">Tap to call now</span></span>
           </a>

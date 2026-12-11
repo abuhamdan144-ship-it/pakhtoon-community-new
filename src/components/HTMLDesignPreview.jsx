@@ -9,13 +9,11 @@ import { onSnapshot, query, where } from 'firebase/firestore';
 import {
   CalendarDays,
   Camera,
-  CheckCircle2,
   CreditCard,
-  Facebook,
   GraduationCap,
   HeartHandshake,
-  Instagram,
   Landmark,
+  Mail,
   Menu,
   MessageCircle,
   Plane,
@@ -57,7 +55,7 @@ const OPC_PAGE_META = {
   elections: ['Elections', 'Your vote shapes our leadership.', 'Community elections through this portal.'],
   services: ['Member Services', "We're here when it matters most.", 'Embassy help, welfare, incident and legal support.'],
   news: ['News & Events', 'Latest from OPC.', 'Community events and announcements.'],
-  contact: ['Contact', 'Become part of OPC.', 'Reach the OPC team on WhatsApp or email.'],
+  contact: ['Contact', 'Talk to the OPC team.', 'Reach OPC on WhatsApp or email — we reply as soon as we can.'],
 };
 
 export default function HTMLDesignPreview() {
@@ -68,10 +66,6 @@ export default function HTMLDesignPreview() {
   const show = (...pages) => page === 'home' || pages.includes(page);
   const [scrolled, setScrolled] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [showToast, setShowToast] = useState(false);
-  const [selectedAmount, setSelectedAmount] = useState('OMR 10');
-  const [daysRemaining, setDaysRemaining] = useState(41);
   const [cardTransform, setCardTransform] = useState('rotate(-3deg)');
   const [cabinetMembers, setCabinetMembers] = useState([]);
   const [cabinetLoaded, setCabinetLoaded] = useState(false);
@@ -88,6 +82,12 @@ export default function HTMLDesignPreview() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    document.title = page === 'home'
+      ? 'Oman Pakhtoon Community | OPC Official Portal'
+      : `${OPC_PAGE_META[page][0]} | Oman Pakhtoon Community`;
+  }, [page]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -166,23 +166,6 @@ export default function HTMLDesignPreview() {
     );
     return () => unsubscribe();
   }, []);
-
-  // Calculate election countdown
-  useEffect(() => {
-    const electionDate = new Date('2026-09-15T00:00:00');
-    const now = new Date();
-    const diff = Math.ceil((electionDate - now) / (1000 * 60 * 60 * 24));
-    setDaysRemaining(Math.max(0, diff));
-  }, []);
-
-  // Toast trigger
-  const triggerToast = (msg = 'Our team will reach out via WhatsApp shortly.') => {
-    setToastMessage(msg);
-    setShowToast(true);
-    setTimeout(() => {
-      setShowToast(false);
-    }, 3500);
-  };
 
   // 3D Card Tilt handler
   const handleCardMouseMove = (e) => {
@@ -1980,7 +1963,7 @@ export default function HTMLDesignPreview() {
       {/* ═══ HEADER ═══ */}
       <header className={`opc-header ${scrolled ? 'scrolled' : ''}`}>
         <nav className="opc-nav">
-          <div className="opc-nav-logo" onClick={() => scrollTo('home')}>
+          <Link to="/" className="opc-nav-logo" aria-label="Oman Pakhtoon Community — Home" style={{ textDecoration: 'none' }}>
             <div className="opc-emblem">
               <img src={opcLogo} alt="Oman Pakhtoon Community logo" />
             </div>
@@ -1988,7 +1971,7 @@ export default function HTMLDesignPreview() {
               <div className="name">Oman Pakhtoon Community</div>
               <div className="sub">OPC · Official Portal</div>
             </div>
-          </div>
+          </Link>
           <ul className="opc-nav-links">
             {navLink('/', 'Home', 'home')}
             {navLink('/about', 'About', 'about')}
@@ -2004,7 +1987,7 @@ export default function HTMLDesignPreview() {
             <Link to="/admin" className="opc-btn opc-btn-ghost">Admin</Link>
             <Link to="/membership" className="opc-btn opc-btn-gold">Join OPC</Link>
           </div>
-          <button className="opc-mobile-menu-btn" onClick={() => setMobileNavOpen(true)} aria-label="Open menu"><Menu size={24} /></button>
+          <button className="opc-mobile-menu-btn" onClick={() => setMobileNavOpen(true)} aria-label="Open menu" aria-expanded={mobileNavOpen}><Menu size={24} /></button>
         </nav>
       </header>
 
@@ -2065,9 +2048,9 @@ export default function HTMLDesignPreview() {
             </div>
           </div>
         </div>
-        <div className="opc-scroll-indicator" onClick={() => scrollTo('join')} style={{ cursor: 'pointer' }}>
+        <button type="button" className="opc-scroll-indicator" onClick={() => scrollTo('join')} aria-label="Scroll to membership" style={{ cursor: 'pointer', background: 'none', border: 'none', font: 'inherit' }}>
           <div className="arrow"></div>Scroll
-        </div>
+        </button>
       </section>
 
       {/* ═══ STATS ═══ */}
@@ -2117,12 +2100,12 @@ export default function HTMLDesignPreview() {
                   </div>
                 </div>
                 <div className="opc-card-mid">
-                  <div className="member-name">Shaukat Khan</div>
+                  <div className="member-name">Your Name Here</div>
                   <div className="member-title">Community Member</div>
                 </div>
                 <div className="opc-card-bottom">
-                  <div><div className="opc-member-id">OPC-OM-2024-0001</div></div>
-                  <div className="opc-card-valid">Valid Until<span>Dec 2026</span></div>
+                  <div><div className="opc-member-id">OPC-OM-YYYY-XXXX</div></div>
+                  <div className="opc-card-valid">Sample Card<span>Preview</span></div>
                 </div>
               </div>
             </div>
@@ -2244,13 +2227,13 @@ export default function HTMLDesignPreview() {
               <div className="opc-section-label">News & Events</div>
               <h2>Latest from OPC.</h2>
             </div>
-            <button onClick={() => triggerToast('Viewing all news archives.')} className="opc-btn opc-btn-ghost">View All →</button>
+            {page !== 'news' && <Link to="/news" className="opc-btn opc-btn-ghost">View All →</Link>}
           </div>
           {publicEvents.length > 0 ? (
             <div className="opc-news-grid">
               <div className="opc-news-featured" style={{ cursor: 'default' }}>
                 <div className="opc-news-img">
-                  {publicEvents[0].image ? <img src={publicEvents[0].image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <CalendarDays size={52} strokeWidth={1.4} />}
+                  {publicEvents[0].image ? <img src={publicEvents[0].image} alt={publicEvents[0].title || 'OPC event'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <CalendarDays size={52} strokeWidth={1.4} />}
                 </div>
                 <div className="opc-news-body">
                   <div className="opc-news-tag">Community Event</div>
@@ -2262,7 +2245,7 @@ export default function HTMLDesignPreview() {
               <div className="opc-news-list">
                 {publicEvents.slice(1, 5).map((event) => (
                   <div className="opc-news-item" key={event.id} style={{ cursor: 'default' }}>
-                    <div className="opc-news-item-img">{event.image ? <img src={event.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <CalendarDays size={26} />}</div>
+                    <div className="opc-news-item-img">{event.image ? <img src={event.image} alt={event.title || 'OPC event'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <CalendarDays size={26} />}</div>
                     <div><h4>{event.title}</h4><p>{event.date || 'Date to be announced'}{event.venue ? ` · ${event.venue}` : ''}</p></div>
                   </div>
                 ))}
@@ -2296,11 +2279,11 @@ export default function HTMLDesignPreview() {
                 <p>All OPC members with valid cards are eligible to vote. Elections are held digitally through this portal — the next election schedule and nomination dates will be announced by the OPC administration.</p>
                 <div className="opc-candidate-row">
                   <div className="opc-candidate-chip"><div className="dot"></div>Ikram Bacha (Incumbent)</div>
-                  <div className="opc-candidate-chip"><div className="dot"></div>Nominations Open</div>
+                  <div className="opc-candidate-chip"><div className="dot"></div>Nominations: To Be Announced</div>
                 </div>
                 <div style={{ marginTop: '20px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                  <button onClick={() => triggerToast('Nomination registration form submitted for verification.')} className="opc-btn opc-btn-gold">Nominate Yourself</button>
-                  <button onClick={() => triggerToast('Loading all registered candidate dossiers...')} className="opc-btn opc-btn-ghost">View All Candidates</button>
+                  <a href="https://wa.me/96899111870?text=Assalam-o-Alaikum%2C%20I%20want%20information%20about%20OPC%20election%20nominations." target="_blank" rel="noopener noreferrer" className="opc-btn opc-btn-gold">Ask About Nominations</a>
+                  <Link to="/leadership" className="opc-btn opc-btn-ghost">View Current Leadership</Link>
                 </div>
               </div>
               <div className="opc-election-countdown">
@@ -2332,7 +2315,7 @@ export default function HTMLDesignPreview() {
               <div>
                 <h4>Embassy Assistance</h4>
                 <p>We coordinate with the Pakistani Embassy in Muscat on visa renewals, passport issues, NICOP, and official documentation. Contact us before your appointment.</p>
-                <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Opening Embassy Assistance Liaison Desk'); }}>Contact OPC for Embassy Help →</a>
+                <Link to="/contact">Contact OPC for Embassy Help →</Link>
               </div>
             </div>
             <div className="opc-service-card">
@@ -2340,7 +2323,7 @@ export default function HTMLDesignPreview() {
               <div>
                 <h4>Incident Reporting</h4>
                 <p>Facing a workplace problem, legal issue, or emergency? Report to OPC and we will mobilize support, connect you with the right contacts, and advocate on your behalf.</p>
-                <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Incident reporting triage initialized'); }}>Submit a Report →</a>
+                <Link to="/membership?tab=report">Submit a Report (Member Login) →</Link>
               </div>
             </div>
             <div className="opc-service-card">
@@ -2348,7 +2331,7 @@ export default function HTMLDesignPreview() {
               <div>
                 <h4>Repatriation Support</h4>
                 <p>For members or families who need emergency repatriation to Pakistan — OPC manages logistics and can provide partial financial assistance from the welfare fund.</p>
-                <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Repatriation emergency coordinator summoned'); }}>Request Support →</a>
+                <Link to="/emergency">Emergency Contacts →</Link>
               </div>
             </div>
             <div className="opc-service-card">
@@ -2356,7 +2339,7 @@ export default function HTMLDesignPreview() {
               <div>
                 <h4>Labour Rights & Legal Aid</h4>
                 <p>Know your rights under Oman's Labour Law. OPC connects members with trusted legal advisors for employment disputes, salary issues, and contract violations.</p>
-                <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Labour rights legal guide downloaded'); }}>Learn Your Rights →</a>
+                <Link to="/contact">Ask OPC About Your Rights →</Link>
               </div>
             </div>
           </div>
@@ -2364,6 +2347,51 @@ export default function HTMLDesignPreview() {
       </section>
 
       </>)}
+      {page === 'contact' && (
+      <section className="opc-services-section" id="contact-details">
+        <div className="opc-wrap">
+          <div className="opc-section-head">
+            <div className="opc-section-label">Contact Details</div>
+            <h2>How to reach us.</h2>
+          </div>
+          <div className="opc-services-grid">
+            <div className="opc-service-card">
+              <div className="opc-service-icon"><MessageCircle size={24} /></div>
+              <div>
+                <h4>WhatsApp</h4>
+                <p>Message the OPC team for membership, welfare and general questions.</p>
+                <a href="https://wa.me/96899111870" target="_blank" rel="noopener noreferrer">+968 9911 1870 →</a>
+              </div>
+            </div>
+            <div className="opc-service-card">
+              <div className="opc-service-icon"><Mail size={24} /></div>
+              <div>
+                <h4>Email</h4>
+                <p>Write to us for official matters and document requests.</p>
+                <a href="mailto:opc.oman.official@gmail.com">opc.oman.official@gmail.com →</a>
+              </div>
+            </div>
+            <div className="opc-service-card">
+              <div className="opc-service-icon"><Siren size={24} /></div>
+              <div>
+                <h4>Emergency</h4>
+                <p>For urgent help, see the OPC emergency hotline and Embassy contacts.</p>
+                <Link to="/emergency">Emergency Contacts →</Link>
+              </div>
+            </div>
+            <div className="opc-service-card">
+              <div className="opc-service-icon"><Landmark size={24} /></div>
+              <div>
+                <h4>Location</h4>
+                <p>Oman Pakhtoon Community is based in Muscat and serves Pakhtoons across Oman.</p>
+                <Link to="/about">About OPC →</Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      )}
+
       {/* ═══ CTA ═══ */}
       <section className="opc-cta-section" id="register">
         <div className="opc-cta-glow"></div>
@@ -2401,9 +2429,8 @@ export default function HTMLDesignPreview() {
               <p style={{ fontSize: '15px', fontWeight: 800, color: 'var(--white)', marginBottom: '8px' }}>Oman Pakhtoon Community</p>
               <p>Connecting Pakhtoons across Oman with pride, service, and brotherhood since 2018.</p>
               <div className="opc-social-row">
-                <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook"><Facebook size={17} /></a>
                 <a href="https://wa.me/96899111870" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp"><MessageCircle size={17} /></a>
-                <a href="#contact" title="Instagram" aria-label="Instagram"><Instagram size={17} /></a>
+                <a href="mailto:opc.oman.official@gmail.com" title="Email" aria-label="Email OPC"><Mail size={17} /></a>
               </div>
             </div>
             <div className="opc-footer-col">
@@ -2431,23 +2458,20 @@ export default function HTMLDesignPreview() {
               <ul>
                 <li><a href="mailto:opc.oman.official@gmail.com">Email OPC</a></li>
                 <li><a href="https://wa.me/96899111870" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
-                <li><Link to="/contact">Donate to Welfare</Link></li>
-                <li><a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); triggerToast('Privacy Policy'); }}>Privacy Policy</a></li>
+                <li><a href="https://wa.me/96899111870?text=Assalam-o-Alaikum%2C%20I%20want%20to%20donate%20to%20the%20OPC%20welfare%20fund." target="_blank" rel="noopener noreferrer">Donate to Welfare</a></li>
+                <li><Link to="/emergency">Emergency Contacts</Link></li>
+                <li><Link to="/privacy-policy">Privacy Policy</Link></li>
               </ul>
             </div>
           </div>
           <div className="opc-footer-bottom">
-            <span>© 2026 Oman Pakhtoon Community. All rights reserved.</span>
-            <span>Muscat, Oman · <a href="#privacy" onClick={(e) => { e.preventDefault(); triggerToast('Privacy Policy'); }}>Privacy</a> · <a href="#terms" onClick={(e) => { e.preventDefault(); triggerToast('Terms of Service'); }}>Terms</a></span>
+            <span>© {new Date().getFullYear()} Oman Pakhtoon Community. All rights reserved.</span>
+            <span>Muscat, Oman · <Link to="/privacy-policy">Privacy</Link> · <Link to="/child-safety-standards">Child Safety</Link></span>
           </div>
         </div>
       </footer>
 
       {/* Toast Notification */}
-      <div className={`opc-toast ${showToast ? 'show' : ''}`} id="toast">
-        <CheckCircle2 size={19} className="opc-toast-icon" /><span><strong>Action received!</strong><br/>
-        {toastMessage || 'Our team will reach out via WhatsApp shortly.'}</span>
-      </div>
     </div>
   );
 }

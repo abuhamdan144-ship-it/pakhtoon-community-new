@@ -122,7 +122,19 @@ function App() {
               <Route path="/emergency" element={<EmergencyContact />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
               <Route path="/child-safety-standards" element={<ChildSafetyStandards />} />
+              <Route path="/child-safety" element={<Navigate to="/child-safety-standards" replace />} />
+              <Route path="/register" element={<Navigate to="/membership" replace />} />
+              <Route path="/login" element={<Navigate to="/membership" replace />} />
+              <Route path="*" element={(
+                <main className="flex min-h-screen flex-col items-center justify-center bg-[#faf6ed] px-6 text-center text-[#0e2e25]">
+                  <p className="text-sm font-black uppercase tracking-[.25em] text-[#a88a1a]">Oman Pakhtoon Community</p>
+                  <h1 className="mt-4 font-serif text-5xl font-black">Page not found</h1>
+                  <p className="mt-4 max-w-md text-sm leading-6 text-slate-600">The page you are looking for does not exist or may have moved.</p>
+                  <Link to="/" className="mt-8 rounded-full bg-[#0e2e25] px-7 py-3 text-sm font-black text-[#faf6ed]">Go to Home</Link>
+                </main>
+              )} />
             </Routes>
           </ErrorBoundary>
           <Toaster position="top-right" />
